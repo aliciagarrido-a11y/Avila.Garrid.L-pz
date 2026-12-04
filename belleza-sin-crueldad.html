@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Belleza sin crueldad</title>
+<meta name="description" content="Experiencia interactiva sobre la experimentación animal en la industria cosmética: historia, leyes y escenarios futuros.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOZ: seria y documental, pero cálida; los datos hablan.
+IDEA: un tocador de camerino: el espejo vino con bombillas enmarca lo que ocurre en el laboratorio.
+IMAGEN: lienzos p5.js con conejos como pictogramas (cada uno representa miles de animales).
+COLOR y TIPO: rosa crema muy claro de fondo, vino como color dominante, verde agua = libertad, ámbar = parcial. DM Serif Display + Inter.
+LAYOUT: cabecera con hallazgo + cifras; espejo grande a la izquierda y panel a la derecha; bloques de contenido debajo; se apila bajo 820px.
+*/
+:root {
+  color-scheme: light;
+  --bg: #fdf1ed; --bg2: #f9e3e1; --sup: #fffaf8; --sup2: #ffffff; --linea: #f1d4d6; --linea2: #e2adb8;
+  --tinta: #4a0f24; --suave: #7a4458;
+  --vino: #7b1e3a; --vino2: #5a1229; --rojo: #b0244a; --verde: #17765f; --verde-c: #2fa588; --ambar: #b86e0c; --luz: #fff1d6;
+  --radio: 18px;
+  --serif: "DM Serif Display", Georgia, serif;
+  --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sombra: 0 24px 50px -28px #7b1e3a66, 0 2px 6px -2px #7b1e3a1f;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 90px; }
+body { margin: 0; background: var(--bg); color: var(--tinta); font: 16px/1.6 var(--sans); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+a { color: var(--vino); }
+:focus-visible { outline: 3px solid var(--vino); outline-offset: 3px; border-radius: 8px; }
+::selection { background: var(--vino); color: #fff; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Fondo: rosa pastel con halos suaves y conejos como patrón muy tenue */
+.aura { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(55vw 45vh at 5% 0%, #ffffffb0, transparent 70%),
+    radial-gradient(50vw 50vh at 100% 100%, #f6d3d670, transparent 70%),
+    var(--bg); }
+.aura::after { content: ""; position: absolute; inset: 0; opacity: .04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%237b1e3a'%3E%3Cellipse cx='25' cy='22' rx='3' ry='8' transform='rotate(-12 25 22)'/%3E%3Cellipse cx='33' cy='22' rx='3' ry='8' transform='rotate(12 33 22)'/%3E%3Ccircle cx='29' cy='34' r='8'/%3E%3Cellipse cx='85' cy='82' rx='3' ry='8' transform='rotate(-12 85 82)'/%3E%3Cellipse cx='93' cy='82' rx='3' ry='8' transform='rotate(12 93 82)'/%3E%3Ccircle cx='89' cy='94' r='8'/%3E%3C/g%3E%3C/svg%3E"); }
+
+/* Cabecera */
+.top { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between;
+  padding: 12px max(4vw, 16px); background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(14px) saturate(1.2); border-bottom: 1px solid var(--linea); }
+.marca { display: inline-flex; align-items: center; gap: 12px; font: 23px/1 var(--serif); color: var(--tinta); text-decoration: none; }
+.marca em { font-style: italic; color: var(--vino); }
+.logo { width: 44px; height: 44px; padding: 6px; border-radius: 50%; background: var(--vino); fill: #fff; box-shadow: 0 6px 16px -6px #7b1e3a99; transition: transform .4s; }
+.logo .ojo { fill: var(--vino); }
+.marca:hover .logo { transform: rotate(-8deg) scale(1.06); }
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; padding: 4px; border-radius: 999px; background: #ffffff80; border: 1px solid var(--linea); }
+.tabs a { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px 0 8px; border-radius: 999px; color: var(--suave);
+  text-decoration: none; font-weight: 500; font-size: 15px; transition: background .25s, color .25s; }
+.tabs a span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--linea2); font-size: 13px; transition: .25s; }
+.tabs a:hover { color: var(--tinta); background: #ffffffa0; }
+.tabs a[aria-current="page"] { color: var(--tinta); background: var(--sup2); box-shadow: 0 6px 16px -8px #7b1e3a66; }
+.tabs a[aria-current="page"] span { background: var(--vino); border-color: var(--vino); color: #fff; }
+.progreso { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; }
+.progreso i { display: block; height: 100%; width: 33%; background: linear-gradient(90deg, var(--vino), var(--rojo), var(--ambar)); transition: width .6s cubic-bezier(.2,.8,.2,1); }
+@media (max-width: 600px) { .top { justify-content: center; } .tabs a { padding: 0 10px 0 6px; font-size: 14px; } .marca { font-size: 20px; } }
+
+/* Vistas */
+main { max-width: 1240px; margin: 0 auto; padding: clamp(24px, 4vw, 52px) max(4vw, 16px) 24px; }
+.vista { animation: entrar .6s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes entrar { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } }
+.cabeza { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px 40px; align-items: end; margin-bottom: 28px; }
+@media (max-width: 900px) { .cabeza { grid-template-columns: minmax(0, 1fr); } }
+.paso { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 5px 12px 5px 8px; border-radius: 999px;
+  background: #ffffffb0; border: 1px solid var(--linea2); color: var(--vino); font-weight: 600; font-size: 13px; }
+.punto { width: 8px; height: 8px; border-radius: 50%; background: var(--rojo); box-shadow: 0 0 0 0 #b0244a; animation: latir 2s infinite; }
+@keyframes latir { 70% { box-shadow: 0 0 0 8px #b0244a00; } 100% { box-shadow: 0 0 0 0 #b0244a00; } }
+h1 { font: 400 clamp(34px, 5.2vw, 58px)/1.02 var(--serif); margin: 0 0 16px; text-wrap: balance; letter-spacing: -.01em; color: var(--vino2); }
+h1 em { font-style: italic; }
+.cifra-h { color: var(--rojo); }
+.lead { margin: 0; color: var(--suave); font-size: 17px; max-width: 62ch; }
+
+.kpis { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.kpis li { display: grid; grid-template-columns: 100px minmax(0, 1fr); align-items: center; gap: 14px; padding: 12px 16px; border-radius: 14px;
+  background: #ffffffa8; border: 1px solid var(--linea); box-shadow: 0 8px 20px -16px #7b1e3a80; }
+.kpis b { font: 30px/1 var(--serif); color: var(--vino); white-space: nowrap; }
+.kpis li:nth-child(2) b { color: var(--verde); } .kpis li:nth-child(3) b { color: var(--rojo); }
+.kpis span { color: var(--suave); font-size: 14px; line-height: 1.4; }
+
+/* Escena: espejo + panel */
+.escena { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 22px; align-items: stretch; }
+.espejo { padding: 18px; border-radius: 28px; box-shadow: var(--sombra);
+  background:
+    radial-gradient(circle, var(--luz) 0 3.5px, #fff1d670 4.5px, transparent 8px) 0 2px / 38px 16px repeat-x,
+    radial-gradient(circle, var(--luz) 0 3.5px, #fff1d670 4.5px, transparent 8px) 0 calc(100% - 2px) / 38px 16px repeat-x,
+    linear-gradient(160deg, #8e2747, var(--vino) 40%, var(--vino2)); }
+.fig { position: relative; min-height: 480px; border-radius: 14px; overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 0%, #fffdfc, #fcefec 75%); box-shadow: inset 0 0 0 1px #5a122933, inset 0 0 40px #7b1e3a1f; }
+.fig::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(115deg, #ffffff66 0 16%, transparent 16% 100%); }
+.fig > canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+.fig2 { min-height: 560px; } .fig3 { min-height: 520px; }
+.panel { display: flex; flex-direction: column; gap: 18px; padding: 22px; border-radius: var(--radio); box-shadow: var(--sombra);
+  background: var(--sup); border: 1px solid var(--linea); }
+@media (max-width: 820px) { .escena { grid-template-columns: minmax(0, 1fr); } .espejo { padding: 12px; } .fig { min-height: 380px; } .fig2 { min-height: 420px; } .fig3 { min-height: 460px; } }
+
+/* Controles */
+.ctl { display: grid; gap: 6px; font-size: 15px; color: var(--suave); }
+.ctl > span { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.ctl output { color: #fff; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; padding: 0 8px; border-radius: 6px; background: var(--vino); }
+.regla { display: flex; justify-content: space-between; font-size: 12px; color: var(--suave); margin-top: -6px; }
+.regla i { font-style: normal; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, var(--vino2), var(--rojo), #e9a9bc); }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, var(--vino2), var(--rojo), #e9a9bc); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: #fff; border: 4px solid var(--vino); box-shadow: 0 0 0 6px #7b1e3a22, 0 4px 10px #7b1e3a55; transition: transform .15s; }
+input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 4px solid var(--vino); box-shadow: 0 0 0 6px #7b1e3a22; }
+input[type=range]:active::-webkit-slider-thumb { transform: scale(1.2); }
+select { width: 100%; min-height: 46px; font: 16px var(--sans); color: var(--tinta); background: var(--sup2); border: 1px solid var(--linea2); border-radius: 12px; padding: 0 12px; }
+button { font: 600 15px var(--sans); color: var(--tinta); cursor: pointer; }
+
+.hito { position: relative; padding: 16px 18px; border-radius: 14px; min-height: 160px; overflow: hidden; background: var(--bg); border: 1px solid var(--linea2); }
+.hito-anio { margin: 0; font: 44px/1 var(--serif); color: var(--vino); }
+.hito h2 { margin: 8px 0 6px; font-size: 17px; }
+.hito p:last-child { margin: 0; color: var(--suave); font-size: 15px; }
+.cifras { margin: 0; display: grid; gap: 10px; }
+.cifras div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-top: 1px solid var(--linea); padding-top: 10px; }
+.cifras dt { color: var(--suave); font-size: 14px; }
+.cifras dd { margin: 0; white-space: nowrap; color: var(--suave); }
+.cifras b { font: 30px var(--serif); color: var(--verde); }
+.pista { display: flex; gap: 10px; align-items: flex-start; margin: 0; font-size: 14px; color: var(--suave); }
+.raton { flex: none; width: 14px; height: 20px; margin-top: 1px; border: 2px solid var(--suave); border-radius: 8px; position: relative; }
+.raton::after { content: ""; position: absolute; left: 50%; top: 3px; width: 2px; height: 4px; margin-left: -1px; background: var(--suave); border-radius: 1px; animation: rueda 1.6s infinite; }
+@keyframes rueda { 50% { transform: translateY(4px); opacity: .3; } }
+.nota { margin: 16px 0 0; font-size: 13px; color: var(--suave); max-width: 90ch; padding-left: 12px; border-left: 2px solid var(--linea2); }
+.siguiente { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; margin-top: 36px; padding: 6px 22px 6px 6px; border-radius: 999px;
+  font-weight: 600; text-decoration: none; color: var(--tinta); background: var(--sup2); border: 1px solid var(--linea2); box-shadow: 0 8px 20px -14px #7b1e3a; transition: transform .2s, box-shadow .2s; }
+.siguiente span { padding: 8px 14px; border-radius: 999px; background: var(--vino); color: #fff; font-size: 13px; }
+.siguiente:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -14px #7b1e3a; }
+
+.tooltip { position: absolute; z-index: 5; max-width: 270px; padding: 12px 14px; border-radius: 12px; pointer-events: none; font-size: 14px; line-height: 1.45;
+  background: var(--vino2); color: #f8e3e9; box-shadow: 0 16px 40px -10px #5a1229aa; animation: tip .15s ease-out; }
+@keyframes tip { from { opacity: 0; transform: translateY(4px); } }
+.tooltip b { display: block; margin-bottom: 3px; color: #fff; }
+.tooltip small { display: block; margin-top: 6px; padding-top: 6px; border-top: 1px solid #ffffff30; color: #9fe3cf; }
+
+/* Bloques de contenido */
+.bloque { margin-top: 56px; }
+.h2 { font: 400 clamp(26px, 3.2vw, 36px)/1.1 var(--serif); margin: 0 0 6px; color: var(--vino2); }
+.sub-h { margin: 0 0 20px; color: var(--suave); max-width: 64ch; }
+.carrusel { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 280px); gap: 14px; overflow-x: auto; padding: 4px 2px 18px;
+  scroll-snap-type: x mandatory; scrollbar-color: var(--linea2) transparent; }
+.prueba { scroll-snap-align: start; display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 16px;
+  background: var(--sup); border: 1px solid var(--linea); transition: transform .25s, border-color .25s, box-shadow .25s; }
+.prueba:hover { transform: translateY(-4px); border-color: var(--linea2); box-shadow: var(--sombra); }
+.prueba .num { font: 15px var(--serif); color: var(--rojo); }
+.prueba h3 { margin: 0; font-size: 17px; line-height: 1.25; }
+.prueba .esp { align-self: flex-start; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #fbe6c8; color: #7a4a06; }
+.prueba p { margin: 0; font-size: 14px; color: var(--suave); }
+.prueba .alt { margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--linea2); color: var(--verde); }
+
+/* Pantalla 2 */
+.barra { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.toggle { position: relative; display: inline-flex; padding: 5px; border-radius: 999px; background: #ffffffa0; border: 1px solid var(--linea2); }
+.toggle button { min-height: 42px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: var(--suave); transition: background .3s, color .3s, box-shadow .3s; }
+.toggle button[aria-checked="true"] { background: var(--vino); color: #fff; box-shadow: 0 6px 16px -6px #7b1e3a; }
+.leyenda { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--suave); }
+.leyenda i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.c-total { background: var(--verde-c); } .c-parcial { background: #e39a2d; } .c-ninguna { background: var(--rojo); }
+.h-panel { margin: 0; font: 26px/1.1 var(--serif); color: var(--vino2); }
+.comparar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.comparar .vacio { grid-column: 1 / -1; margin: 0; color: var(--suave); font-size: 14px; padding: 18px; border: 1px dashed var(--linea2); border-radius: 14px; text-align: center; }
+.ficha { position: relative; padding: 14px 12px 12px; border-radius: 14px; background: var(--sup2); border: 1px solid var(--linea); font-size: 14px; animation: entrar .35s ease both; }
+.ficha h3 { margin: 0 26px 8px 0; font: 20px/1.1 var(--serif); color: var(--vino2); }
+.ficha p { margin: 6px 0 0; color: var(--suave); }
+.ficha .dato { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 6px; padding: 6px 0; border-top: 1px solid var(--linea); color: var(--tinta); margin: 0; }
+.ficha .dato span { color: var(--suave); }
+.ficha .dato b { text-align: right; }
+.ficha .quitar { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--suave); font-size: 18px; }
+.ficha .quitar:hover { background: var(--bg); color: var(--tinta); }
+.total { color: var(--verde); } .parcial { color: var(--ambar); } .ninguna { color: var(--rojo); }
+@media (max-width: 380px) { .comparar { grid-template-columns: minmax(0, 1fr); } }
+
+.brecha { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); margin-top: 56px; border-radius: 22px; overflow: hidden; box-shadow: var(--sombra); }
+.brecha-ley { padding: clamp(24px, 3vw, 40px); background: linear-gradient(150deg, var(--vino), var(--vino2)); color: #fff; }
+.brecha-ley .etq { margin: 0 0 14px; font-size: 13px; font-weight: 600; opacity: .85; }
+.brecha-ley blockquote { margin: 0 0 18px; font: italic 400 clamp(24px, 2.8vw, 32px)/1.15 var(--serif); }
+.brecha-ley p:last-child { margin: 0; opacity: .92; }
+.brecha-faltas { list-style: none; margin: 0; padding: clamp(20px, 3vw, 36px); display: grid; gap: 14px; background: var(--sup); }
+.brecha-faltas li { position: relative; padding-left: 30px; color: var(--suave); }
+.brecha-faltas li::before { content: ""; position: absolute; left: 0; top: 5px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--rojo); }
+.brecha-faltas li:last-child::before { border-color: var(--verde); background: radial-gradient(circle, var(--verde) 0 3px, transparent 4px); }
+.brecha-faltas b { color: var(--tinta); }
+@media (max-width: 760px) { .brecha { grid-template-columns: minmax(0, 1fr); } }
+
+/* Pantalla 3 */
+.escenarios { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 5px; border-radius: 14px; background: var(--bg); border: 1px solid var(--linea); }
+.escenarios button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 64px; padding: 8px 6px; border-radius: 10px;
+  border: 1px solid transparent; background: transparent; font-size: 13px; line-height: 1.2; color: var(--suave); transition: background .2s, transform .15s, color .2s; }
+.escenarios button i { width: 10px; height: 10px; border-radius: 50%; }
+.e-rojo { background: var(--rojo); } .e-ambar { background: #e39a2d; } .e-verde { background: var(--verde-c); }
+.escenarios button:hover { color: var(--tinta); background: #ffffff90; }
+.escenarios button:active { transform: scale(.95); }
+.escenarios button.activo { background: var(--sup2); color: var(--vino2); border-color: var(--linea2); box-shadow: 0 6px 16px -10px #7b1e3a; }
+.resultado { margin-top: auto; padding: 18px; border-radius: 14px; background: var(--bg); border: 1px solid var(--linea2); }
+.grande { margin: 0; display: grid; }
+.grande b { font: clamp(40px, 5vw, 56px)/1 var(--serif); color: var(--vino); font-variant-numeric: tabular-nums; }
+.grande span { color: var(--suave); font-size: 15px; }
+.sub { margin: 10px 0 0; color: var(--suave); font-size: 15px; }
+.sub b { color: var(--verde); white-space: nowrap; }
+.acciones { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; counter-reset: a; }
+.acciones li { counter-increment: a; position: relative; padding: 22px 20px 20px; border-radius: 16px; background: var(--sup); border: 1px solid var(--linea); overflow: hidden; }
+.acciones li::before { content: counter(a); position: absolute; right: 14px; top: 4px; font: 64px/1 var(--serif); color: #7b1e3a14; }
+.acciones h3 { margin: 0 0 8px; font: 21px/1.15 var(--serif); color: var(--vino); }
+.acciones p { margin: 0; font-size: 15px; color: var(--suave); }
+
+.pie { margin-top: 56px; padding: 36px max(4vw, 16px) 48px; background: var(--vino2); color: #f1cdd8; font-size: 13px; }
+.pie > * { max-width: 1240px; margin-left: auto; margin-right: auto; }
+.pie-marca { font: 26px var(--serif); color: #fff; margin-bottom: 12px; }
+.pie-marca em { color: #ffb3c4; }
+.pie p { margin-bottom: 6px; margin-top: 0; }
+.pie a { color: #ffd2dc; }
+</style>
+</head>
+<body>
+<div class="aura" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="marca" href="#contexto" aria-label="Belleza sin crueldad, inicio">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+      <ellipse cx="15" cy="11" rx="4" ry="10" transform="rotate(-12 15 11)"/>
+      <ellipse cx="25" cy="11" rx="4" ry="10" transform="rotate(12 25 11)"/>
+      <circle cx="20" cy="26" r="11"/>
+      <circle class="ojo" cx="16.5" cy="24.5" r="1.6"/><circle class="ojo" cx="23.5" cy="24.5" r="1.6"/>
+    </svg>
+    <span>Belleza <em>sin</em> crueldad</span>
+  </a>
+  <nav class="tabs" aria-label="Pantallas">
+    <a href="#contexto" data-vista="contexto"><span>1</span> Contexto</a>
+    <a href="#exploracion" data-vista="exploracion"><span>2</span> Exploración</a>
+    <a href="#simulacion" data-vista="simulacion"><span>3</span> Simulación</a>
+  </nav>
+  <div class="progreso" aria-hidden="true"><i id="barraProgreso"></i></div>
+</header>
+
+<main>
+<!-- ============ PANTALLA 1 · CONTEXTO E IMPACTO ============ -->
+<section class="vista" id="contexto" aria-labelledby="t1">
+  <div class="cabeza">
+    <div class="intro">
+      <p class="paso"><span class="punto"></span>Pantalla 1 · El gancho</p>
+      <h1 id="t1">Hasta <span class="cifra-h">500.000</span> animales al año, por el bien de la belleza</h1>
+      <p class="lead">Cada conejo representa unos 1.000 animales de la estimación anual mundial. Mueve el tiempo y mira cómo las leyes empiezan a abrir la jaula, aunque no del todo.</p>
+    </div>
+    <ul class="kpis">
+      <li><b>1944</b><span>nace el test de Draize en ojo de conejo</span></li>
+      <li><b>45</b><span>países prohíben hoy los ensayos cosméticos, según Humane World for Animals</span></li>
+      <li><b>58 %</b><span>de acierto del ensayo en ratón frente a datos humanos; el método sin animales llega al 88 %</span></li>
+    </ul>
+  </div>
+
+  <div class="escena">
+    <div class="espejo"><div class="fig" id="lienzo1" role="img" aria-label="Sistema de partículas: animales dentro y fuera de una jaula según el año elegido"></div></div>
+    <div class="tooltip" id="tip1" hidden></div>
+
+    <aside class="panel">
+      <label class="ctl" for="anio">
+        <span>Viaja en el tiempo <output id="anioOut">2026</output></span>
+        <input type="range" id="anio" min="1930" max="2026" value="2026" step="1">
+        <small class="regla"><i>1930</i><i>1980</i><i>2026</i></small>
+      </label>
+      <div class="hito" aria-live="polite">
+        <p class="hito-anio" id="hitoAnio">2026</p>
+        <h2 id="hitoTitulo">Hoja de ruta europea</h2>
+        <p id="hitoTexto"></p>
+      </div>
+      <dl class="cifras">
+        <div><dt>Jurisdicciones de este sitio que prohíben ensayar</dt><dd><b id="nJur">13</b> de 17</dd></div>
+        <div><dt>Conejos fuera de la jaula</dt><dd><b id="nLibres">0</b> de 500</dd></div>
+      </dl>
+      <p class="pista"><span class="raton" aria-hidden="true"></span>Pasa el cursor sobre un conejo para ver qué prueba sufre ese grupo de animales.</p>
+    </aside>
+  </div>
+  <p class="nota">Visualización simbólica, no un conteo: la proporción de conejos libres refleja cuántas de las 17 jurisdicciones de este sitio prohibían los ensayos ese año. La cifra de 500.000 es una estimación de Humane Society International, no un dato oficial.</p>
+
+  <div class="bloque">
+    <h2 class="h2">Las siete pruebas detrás de un frasco</h2>
+    <p class="sub-h">Lo que se exigía para demostrar que un cosmético es seguro, y con qué se puede reemplazar hoy.</p>
+    <div class="carrusel" id="pruebas" tabindex="0" aria-label="Tipos de prueba en animales"></div>
+  </div>
+  <a class="siguiente" href="#exploracion"><span>Siguiente</span> Explorar las leyes país por país →</a>
+</section>
+
+<!-- ============ PANTALLA 2 · EXPLORACIÓN ============ -->
+<section class="vista" id="exploracion" aria-labelledby="t2" hidden>
+  <div class="cabeza">
+    <div class="intro">
+      <p class="paso"><span class="punto"></span>Pantalla 2 · El análisis</p>
+      <h1 id="t2">Prohibir el ensayo <em>no es</em> prohibir la venta</h1>
+      <p class="lead">Cada anillo es un lustro; cuanto más lejos del centro, más reciente la ley. La órbita punteada exterior reúne a quienes no tienen prohibición. Cambia de variable y mira qué país salta hacia fuera.</p>
+    </div>
+    <ul class="kpis">
+      <li><b>17</b><span>jurisdicciones comparadas en 4 regiones</span></li>
+      <li><b>2013</b><span>la UE cierra su mercado a cosméticos testados</span></li>
+      <li><b>0</b><span>normas ecuatorianas que prohíban vender cosméticos testados fuera</span></li>
+    </ul>
+  </div>
+
+  <div class="barra">
+    <div class="toggle" role="radiogroup" aria-label="Variable">
+      <button role="radio" aria-checked="true" data-var="ensayo">Prohíbe ensayar</button>
+      <button role="radio" aria-checked="false" data-var="venta">Prohíbe vender o importar</button>
+    </div>
+    <ul class="leyenda">
+      <li><i class="c-total"></i>Prohibición total</li>
+      <li><i class="c-parcial"></i>Parcial o con excepciones</li>
+      <li><i class="c-ninguna"></i>Sin prohibición</li>
+    </ul>
+  </div>
+
+  <div class="escena e2">
+    <div class="espejo"><div class="fig fig2" id="lienzo2" role="img" aria-label="Gráfico radial de anillos con 17 jurisdicciones según el año de su prohibición"></div></div>
+    <div class="tooltip" id="tip2" hidden></div>
+    <aside class="panel">
+      <h2 class="h-panel">Compara dos jurisdicciones</h2>
+      <p class="pista">Haz clic en dos nodos del gráfico, o elige aquí:</p>
+      <select id="selJur" aria-label="Añadir jurisdicción a la comparación"><option value="">Elegir jurisdicción…</option></select>
+      <div class="comparar" id="comparar" aria-live="polite">
+        <p class="vacio">Aún no has fijado ninguna. Empieza por Ecuador y Colombia.</p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="brecha">
+    <div class="brecha-ley">
+      <p class="etq">Código Orgánico del Ambiente · art. 147, num. 8</p>
+      <blockquote>«El uso de animales con fines industriales y experimentales cosmetológicos».</blockquote>
+      <p>Así lo prohíbe Ecuador desde 2017. Pero la norma habla de ensayar <b>en el país</b>.</p>
+    </div>
+    <ul class="brecha-faltas">
+      <li><b>No prohíbe importar ni vender</b> cosméticos testados en el extranjero.</li>
+      <li><b>ARCSA no exige declarar</b> si hubo ensayos en animales al tramitar la Notificación Sanitaria Obligatoria.</li>
+      <li><b>No fija sanciones</b> específicas ni excepciones.</li>
+      <li><b>Colombia ya lo resolvió</b> dentro de la misma normativa andina, con su Resolución 814 de 2026.</li>
+    </ul>
+  </div>
+  <a class="siguiente" href="#simulacion"><span>Siguiente</span> ¿Y si el mundo cerrara la brecha? →</a>
+</section>
+
+<!-- ============ PANTALLA 3 · SIMULACIÓN ============ -->
+<section class="vista" id="simulacion" aria-labelledby="t3" hidden>
+  <div class="cabeza">
+    <div class="intro">
+      <p class="paso"><span class="punto"></span>Pantalla 3 · La acción</p>
+      <h1 id="t3">¿Cuántos animales seguirían en el laboratorio en 2035?</h1>
+      <p class="lead">Ajusta tres palancas o elige un escenario. El modelo parte de la estimación actual y proyecta año a año hasta 2035.</p>
+    </div>
+    <ul class="kpis">
+      <li><b>15 M</b><span>animales usados en ensayos regulatorios en la UE entre 2015 y 2023, según la Comisión Europea</span></li>
+      <li><b>≈40 %</b><span>de ellos se usaron para evaluar la seguridad de sustancias químicas</span></li>
+      <li><b>2029</b><span>la UE revisará los avances de su hoja de ruta para eliminar esos ensayos</span></li>
+    </ul>
+  </div>
+
+  <div class="escena e3">
+    <div class="espejo"><div class="fig fig3" id="lienzo3" role="img" aria-label="Simulación: animales que siguen en ensayo frente a animales que lo evitan"></div></div>
+    <aside class="panel">
+      <div class="escenarios" role="group" aria-label="Escenarios">
+        <button data-esc="critico"><i class="e-rojo"></i>Crítico</button>
+        <button data-esc="tendencia" class="activo"><i class="e-ambar"></i>Tendencia actual</button>
+        <button data-esc="optimista"><i class="e-verde"></i>Optimista</button>
+      </div>
+      <label class="ctl" for="sProh">
+        <span>Mercados que prohíben vender productos testados <output id="oProh">30 %</output></span>
+        <input type="range" id="sProh" min="0" max="100" value="30">
+      </label>
+      <label class="ctl" for="sAlt">
+        <span>Ensayos reemplazados por métodos sin animales <output id="oAlt">35 %</output></span>
+        <input type="range" id="sAlt" min="0" max="100" value="35">
+      </label>
+      <label class="ctl" for="sDem">
+        <span>Demanda de ingredientes nuevos <output id="oDem">+10 %</output></span>
+        <input type="range" id="sDem" min="-20" max="50" value="10">
+      </label>
+      <div class="resultado" aria-live="polite">
+        <p class="grande"><b id="r2035">—</b><span>animales en 2035</span></p>
+        <p class="sub">Entre 2026 y 2035 se evitarían <b id="rEvit">—</b> ensayos frente a no cambiar nada.</p>
+      </div>
+    </aside>
+  </div>
+  <p class="nota">Modelo ilustrativo, no una predicción: las palancas son supuestos del usuario aplicados de forma lineal sobre la estimación de 500.000 animales/año de HSI. Sirve para comparar escenarios, no para citar cifras.</p>
+
+  <div class="bloque">
+    <h2 class="h2">Lo que sí está en tus manos</h2>
+    <p class="sub-h">El simulador mueve palancas globales. Estas se mueven desde el carrito de compras.</p>
+    <ol class="acciones">
+      <li><h3>Busca un sello de terceros</h3><p>Leaping Bunny y Te Protejo auditan a la marca y a sus proveedores. Un conejito dibujado por la propia marca no garantiza nada.</p></li>
+      <li><h3>Cruelty-free no es vegano</h3><p>Uno habla de ensayos; el otro, de ingredientes animales como cera de abejas, carmín o lanolina. Un producto puede cumplir uno sin el otro.</p></li>
+      <li><h3>Pregunta por la empresa matriz</h3><p>Una marca certificada puede pertenecer a un grupo que vende en mercados que aún exigen ensayos.</p></li>
+      <li><h3>Apoya la reforma en Ecuador</h3><p>Extender el art. 147.8 del COA a la importación y la venta cerraría la brecha, como hicieron Colombia, Chile y Brasil.</p></li>
+    </ol>
+  </div>
+  <a class="siguiente" href="#contexto"><span>Inicio</span> ← Volver al principio</a>
+</section>
+</main>
+
+<footer class="pie">
+  <div class="pie-marca">Belleza <em>sin</em> crueldad</div>
+  <p>Fuentes principales: Reglamento (CE) 1223/2009; Código Orgánico del Ambiente de Ecuador, art. 147; Ley 2047/2020 (Colombia); Ley 21.646 (Chile); Ley 15.183/2025 (Brasil); Comisión Europea, C(2026) 3497; OCDE TG 497; National Research Council (2004); Humane Society International; Humane World for Animals; Te Protejo. Datos incluidos en este archivo.</p>
+  <p>Examen final UX–UI · Hecho con p5.js · Actualizado a diciembre de 2026.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/p5@1.9.4/lib/p5.min.js"></script>
+<script>window.DATOS = {
+ "meta": {
+  "titulo": "La belleza detrás del sufrimiento animal",
+  "actualizado": "2026-12",
+  "base_anual": 500000,
+  "base_nota": "Estimación de Humane Society International (ONG de defensa animal), no un dato oficial: hasta 500.000 animales al año en el mundo para cosmética."
+ },
+ "hitos": [
+  {
+   "anio": 1933,
+   "titulo": "Lash Lure",
+   "texto": "Una máscara de pestañas con p-fenilendiamina sin evaluar ciega a más de una docena de mujeres y causa una muerte."
+  },
+  {
+   "anio": 1938,
+   "titulo": "Ley FD&C de EE. UU.",
+   "texto": "Obliga a que los cosméticos sean seguros; las empresas empiezan a demostrarlo ensayando en animales."
+  },
+  {
+   "anio": 1944,
+   "titulo": "Test de Draize",
+   "texto": "Se aplica la sustancia en el ojo de conejos inmovilizados y se puntúa el daño a las 24, 48 y 72 horas."
+  },
+  {
+   "anio": 1980,
+   "titulo": "Henry Spira contra Revlon",
+   "texto": "Anuncio en The New York Times: «¿Cuántos conejos ciega Revlon por el bien de la belleza?». Ese año la DL50 usaba de 4 a 5 millones de animales al año solo en EE. UU."
+  },
+  {
+   "anio": 1981,
+   "titulo": "Primeros resultados",
+   "texto": "Revlon baja de 2.210 a 1.431 conejos en el Draize (1979–1981) y financia alternativas; nace el CAAT en Johns Hopkins."
+  },
+  {
+   "anio": 1991,
+   "titulo": "Nace ECVAM",
+   "texto": "Centro Europeo para la Validación de Métodos Alternativos."
+  },
+  {
+   "anio": 1998,
+   "titulo": "Reino Unido prohíbe",
+   "texto": "Primera prohibición nacional de ensayos cosméticos en animales."
+  },
+  {
+   "anio": 2004,
+   "titulo": "UE: productos terminados",
+   "texto": "La Directiva 2003/15/CE prohíbe ensayar productos cosméticos terminados."
+  },
+  {
+   "anio": 2009,
+   "titulo": "UE: ingredientes",
+   "texto": "Se prohíbe ensayar ingredientes y vender productos ensayados para criterios de corto plazo."
+  },
+  {
+   "anio": 2013,
+   "titulo": "UE: prohibición de venta total",
+   "texto": "Se extiende a toxicidad por dosis repetidas y reproductiva. India e Israel también legislan."
+  },
+  {
+   "anio": 2015,
+   "titulo": "China, el gran mercado",
+   "texto": "Según HSI, más de 375.000 animales se usaron ese año solo para cumplir los requisitos chinos."
+  },
+  {
+   "anio": 2017,
+   "titulo": "Ecuador, Guatemala, Corea",
+   "texto": "El Código Orgánico del Ambiente de Ecuador (art. 147, num. 8) prohíbe el uso de animales con fines cosmetológicos."
+  },
+  {
+   "anio": 2020,
+   "titulo": "Colombia y Australia",
+   "texto": "Colombia aprueba la Ley 2047, que prohíbe ensayar, importar y vender cosméticos testados."
+  },
+  {
+   "anio": 2021,
+   "titulo": "China flexibiliza, México legisla",
+   "texto": "China exime a cosméticos «generales» importados; México reforma su Ley General de Salud (aún sin reglamento)."
+  },
+  {
+   "anio": 2023,
+   "titulo": "Canadá y el caso Symrise",
+   "texto": "Canadá prohíbe ensayos y venta. En la UE, el Tribunal General obliga a ensayar dos filtros solares bajo REACH."
+  },
+  {
+   "anio": 2025,
+   "titulo": "Chile y Brasil",
+   "texto": "Entra en vigor la Ley 21.646 de Chile y se aprueba la Ley 15.183 de Brasil. En Ecuador se archiva la LOPDA, que debilitaba la prohibición."
+  },
+  {
+   "anio": 2026,
+   "titulo": "Hoja de ruta europea",
+   "texto": "La Comisión publica un plan para eliminar gradualmente los ensayos en la evaluación química. Colombia reglamenta su ley."
+  }
+ ],
+ "pruebas": [
+  {
+   "prueba": "Irritación ocular (Draize, TG 405)",
+   "especie": "Conejo albino",
+   "impacto": "Sustancia en un ojo, inmovilización y lesiones observadas durante días.",
+   "alternativa": "Córnea bovina y epitelio reconstruido (TG 437, TG 492)"
+  },
+  {
+   "prueba": "Irritación cutánea (TG 404)",
+   "especie": "Conejo",
+   "impacto": "Aplicación sobre piel rasurada; posible necrosis.",
+   "alternativa": "Piel humana reconstruida (TG 431, TG 439)"
+  },
+  {
+   "prueba": "Sensibilización cutánea (LLNA, TG 429)",
+   "especie": "Ratón, cobaya",
+   "impacto": "Aplicación repetida y sacrificio para analizar ganglios.",
+   "alternativa": "Enfoques definidos OCDE TG 497: 88 % de acierto frente a datos humanos"
+  },
+  {
+   "prueba": "Toxicidad aguda (DL50)",
+   "especie": "Rata, ratón",
+   "impacto": "Convulsiones, hemorragia, muerte o eutanasia.",
+   "alternativa": "Combinación in vitro e in silico; sin reemplazo único"
+  },
+  {
+   "prueba": "Dosis repetidas (28 y 90 días)",
+   "especie": "Rata, conejo",
+   "impacto": "Ingestión forzada, inhalación o aplicación diaria; sacrificio final.",
+   "alternativa": "Evaluación de riesgos de nueva generación (NGRA), aún no aceptada en todas partes"
+  },
+  {
+   "prueba": "Toxicidad reproductiva",
+   "especie": "Rata, conejo",
+   "impacto": "Exposición de hembras gestantes y análisis de las crías.",
+   "alternativa": "Sin reemplazo validado uno a uno"
+  },
+  {
+   "prueba": "Carcinogenicidad (≈2 años)",
+   "especie": "Rata, ratón",
+   "impacto": "Exposición de por vida y necropsia.",
+   "alternativa": "Sin reemplazo validado uno a uno"
+  }
+ ],
+ "jurisdicciones": [
+  {
+   "id": "uk",
+   "nombre": "Reino Unido",
+   "region": "Europa",
+   "ensayo": {
+    "anio": 1998,
+    "nivel": "total"
+   },
+   "venta": {
+    "anio": 2013,
+    "nivel": "total"
+   },
+   "nota": "Desde 2023 no concede licencias REACH para ingredientes de uso exclusivamente cosmético."
+  },
+  {
+   "id": "ue",
+   "nombre": "Unión Europea",
+   "region": "Europa",
+   "ensayo": {
+    "anio": 2004,
+    "nivel": "total"
+   },
+   "venta": {
+    "anio": 2013,
+    "nivel": "total"
+   },
+   "nota": "REACH aún puede exigir ensayos de «último recurso» sobre ingredientes (caso Symrise, 2023)."
+  },
+  {
+   "id": "in",
+   "nombre": "India",
+   "region": "Asia-Pacífico",
+   "ensayo": {
+    "anio": 2013,
+    "nivel": "total"
+   },
+   "venta": {
+    "anio": 2014,
+    "nivel": "total"
+   },
+   "nota": "Prohibió la importación de cosméticos testados en 2014."
+  },
+  {
+   "id": "nz",
+   "nombre": "Nueva Zelanda",
+   "region": "Asia-Pacífico",
+   "ensayo": {
+    "anio": 2015,
+    "nivel": "total"
+   },
+   "venta": {
+    "anio": null,
+    "nivel": "ninguna"
+   },
+   "nota": "Prohíbe ensayar en su territorio, no la venta de productos testados fuera."
+  },
+  {
+   "id": "kr",
+   "nombre": "Corea del Sur",
+   "region": "Asia-Pacífico",
+   "ensayo": {
+    "anio": 2017,
+    "nivel": "parcial"
+   },
+   "venta": {
+    "anio": 2017,
+    "nivel": "parcial"
+   },
+   "nota": "Reforma de su ley de cosméticos con excepciones."
+  },
+  {
+   "id": "au",
+   "nombre": "Australia",
+   "region": "Asia-Pacífico",
+   "ensayo": {
+    "anio": 2020,
+    "nivel": "parcial"
+   },
+   "venta": {
+    "anio": 2020,
+    "nivel": "parcial"
+   },
+   "nota": "No cubre sustancias químicas con usos además de cosméticos."
+  },
+  {
+   "id": "cn",
+   "nombre": "China",
+   "region": "Asia-Pacífico",
+   "ensayo": {
+    "anio": null,
+    "nivel": "ninguna"
+   },
+   "venta": {
+    "anio": null,
+    "nivel": "ninguna"
+   },
+   "nota": "Desde 2021 exime a cosméticos «generales» importados; los protectores solares y otros «especiales» aún pueden requerir datos toxicológicos."
+  },
+  {
+   "id": "ca",
+   "nombre": "Canadá",
+   "region": "Norteamérica",
+   "ensayo": {
+    "anio": 2023,
+    "nivel": "total"
+   },
+   "venta": {
+    "anio": 2023,
+    "nivel": "total"
+   },
+   "nota": "En vigor desde diciembre de 2023."
+  },
+  {
+   "id": "us",
+   "nombre": "Estados Unidos",
+   "region": "Norteamérica",
+   "ensayo": {
+    "anio": null,
+    "nivel": "ninguna"
+   },
+   "venta": {
+    "anio": null,
+    "nivel": "parcial"
+   },
+   "nota": "Sin ley federal; 12 estados prohíben la venta. La Humane Cosmetics Act sigue en comité."
+  },
+  {
+   "id": "mx",
+   "nombre": "México",
+   "region": "Latinoamérica",
+   "ensayo": {
+    "anio": 2021,
+    "nivel": "parcial"
+   },
+   "venta": {
+    "anio": 2021,
+    "nivel": "parcial"
+   },
+   "nota": "La ley existe, pero sigue sin reglamento de Cofepris."
+  },
+  {
+   "id": "gt",
+   "nombre": "Guatemala",
+   "region": "Latinoamérica",
+   "ensayo": {
+    "anio": 2017,
+    "nivel": "total"
+   },
+   "venta": {
+    "anio": 2017,
+    "nivel": "total"
+   },
+   "nota": "Primera ley de este tipo en Centroamérica."
+  },
+  {
+   "id": "co",
+   "nombre": "Colombia",
+   "region": "Latinoamérica",
+   "ensayo": {
+    "anio": 2020,
+    "nivel": "total"
+   },
+   "venta": {
+    "anio": 2020,
+    "nivel": "total"
+   },
+   "nota": "Ley 2047; la Resolución 814 de 2026 exige declarar que no hubo ensayos."
+  },
+  {
+   "id": "ec",
+   "nombre": "Ecuador",
+   "region": "Latinoamérica",
+   "ensayo": {
+    "anio": 2017,
+    "nivel": "total"
+   },
+   "venta": {
+    "anio": null,
+    "nivel": "ninguna"
+   },
+   "nota": "El COA (art. 147.8) prohíbe ensayar, pero no importar ni vender cosméticos testados en el extranjero. ARCSA no exige declararlo."
+  },
+  {
+   "id": "pe",
+   "nombre": "Perú",
+   "region": "Latinoamérica",
+   "ensayo": {
+    "anio": null,
+    "nivel": "ninguna"
+   },
+   "venta": {
+    "anio": null,
+    "nivel": "ninguna"
+   },
+   "nota": "Sin prohibición nacional comparable."
+  },
+  {
+   "id": "cl",
+   "nombre": "Chile",
+   "region": "Latinoamérica",
+   "ensayo": {
+    "anio": 2025,
+    "nivel": "total"
+   },
+   "venta": {
+    "anio": 2025,
+    "nivel": "total"
+   },
+   "nota": "Ley 21.646; también regula el rótulo «libre de crueldad»."
+  },
+  {
+   "id": "br",
+   "nombre": "Brasil",
+   "region": "Latinoamérica",
+   "ensayo": {
+    "anio": 2025,
+    "nivel": "total"
+   },
+   "venta": {
+    "anio": null,
+    "nivel": "ninguna"
+   },
+   "nota": "Ley 15.183; prohíbe el sello «não testado» si hubo nuevos datos animales."
+  },
+  {
+   "id": "ar",
+   "nombre": "Argentina",
+   "region": "Latinoamérica",
+   "ensayo": {
+    "anio": null,
+    "nivel": "ninguna"
+   },
+   "venta": {
+    "anio": null,
+    "nivel": "ninguna"
+   },
+   "nota": "Sin prohibición nacional comparable."
+  }
+ ],
+ "escenarios": {
+  "critico": {
+   "nombre": "Crítico",
+   "prohibicion": 5,
+   "alternativas": 10,
+   "demanda": 40
+  },
+  "tendencia": {
+   "nombre": "Tendencia actual",
+   "prohibicion": 30,
+   "alternativas": 35,
+   "demanda": 10
+  },
+  "optimista": {
+   "nombre": "Optimista",
+   "prohibicion": 80,
+   "alternativas": 75,
+   "demanda": 0
+  }
+ }
+};</script>
+<script>
+// Pantalla 1 · Contexto e impacto
+// Sistema de partículas: 500 conejos pictograma ≈ 500.000 animales/año (estimación HSI).
+// Interacción 1: hover sobre partículas → tooltip con la prueba que representa.
+// Interacción 2: slider temporal → cambia la intensidad y cuántos puntos salen de la jaula.
+// Pictograma de conejo (cabeza + dos orejas) centrado en x, y con tamaño s; lo usan las pantallas 1 y 3
+window.dibujarConejo = function (p, x, y, s) {
+  p.push(); p.translate(x, y);
+  p.ellipse(-s * 0.17, -s * 0.32, s * 0.22, s * 0.62);
+  p.ellipse(s * 0.17, -s * 0.32, s * 0.22, s * 0.62);
+  p.circle(0, s * 0.12, s * 0.62);
+  p.pop();
+};
+window.crearPantalla1 = function (contenedor, datos, ui) {
+  const N = 500;
+  const COL = { rojo: [176, 36, 74], verde: [23, 150, 120], linea: [226, 170, 188], suave: [122, 68, 88], tinta: [74, 15, 36] };
+
+
+  // Cuántas jurisdicciones del dataset prohibían ensayar en un año dado
+  function jurisdiccionesEn(anio) {
+    return datos.jurisdicciones.filter(j => j.ensayo.anio && j.ensayo.nivel !== "ninguna" && j.ensayo.anio <= anio).length;
+  }
+  // Agitación de la jaula según la época histórica
+  function agitacion(anio) {
+    if (anio < 1938) return 0.25;   // antes de la ley FD&C
+    if (anio < 1980) return 1.25;   // expansión: Draize y DL50
+    if (anio < 1998) return 0.95;   // presión pública
+    return 0.7;                     // era de prohibiciones
+  }
+
+  return new p5(function (p) {
+    let parts = [], jaula, anio = 2026, libres = 0, hover = -1;
+
+    function medirJaula() {
+      jaula = { x: p.width * 0.05, y: p.height * 0.12, w: p.width * (p.width < 520 ? 0.5 : 0.48), h: p.height * 0.78 };
+    }
+    function casa(pt) { // posición dentro de la jaula (relativa → absoluta)
+      return { x: jaula.x + 10 + pt.u * (jaula.w - 20), y: jaula.y + 10 + pt.v * (jaula.h - 20) };
+    }
+
+    p.setup = function () {
+      const c = p.createCanvas(contenedor.clientWidth, contenedor.clientHeight);
+      c.parent(contenedor);
+      p.pixelDensity(Math.min(2, window.devicePixelRatio || 1));
+      medirJaula();
+      for (let i = 0; i < N; i++) {
+        const u = p.random(), v = p.random();
+        const h = { x: jaula.x + u * jaula.w, y: jaula.y + v * jaula.h };
+        parts.push({ u, v, x: h.x, y: h.y, rango: p.random(), prueba: i % datos.pruebas.length, semilla: p.random(1000), libre: false });
+      }
+      // los que se liberan primero son los de menor "rango"
+      parts.sort((a, b) => a.rango - b.rango);
+      fijarAnio(anio);
+    };
+
+    function fijarAnio(a) {
+      anio = a;
+      const n = jurisdiccionesEn(a);
+      libres = Math.round(N * n / datos.jurisdicciones.length);
+      parts.forEach((pt, i) => pt.libre = i < libres);
+      ui.alCambiarAnio({ anio: a, jurisdicciones: n, libres });
+    }
+
+    p.draw = function () {
+      p.clear();
+      const ag = agitacion(anio), t = p.frameCount * 0.01;
+      const reducir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // Jaula
+      p.noFill(); p.stroke(...COL.linea); p.strokeWeight(2);
+      p.rect(jaula.x, jaula.y, jaula.w, jaula.h, 8);
+      p.strokeWeight(1.2);
+      for (let x = jaula.x + 18; x < jaula.x + jaula.w; x += 18) p.line(x, jaula.y, x, jaula.y + jaula.h);
+      p.noStroke(); p.fill(...COL.suave); p.textFont("Inter"); p.textSize(13);
+      p.textAlign(p.LEFT, p.BOTTOM); p.text("Laboratorio", jaula.x, jaula.y - 8);
+      p.textAlign(p.RIGHT, p.BOTTOM); p.text("Fuera del ensayo", p.width - 16, jaula.y - 8);
+
+      // Partículas
+      hover = -1; let dMin = 12;
+      for (let i = 0; i < parts.length; i++) {
+        const pt = parts[i];
+        let tx, ty;
+        if (pt.libre) {
+          const zx = jaula.x + jaula.w + 24, zw = p.width - zx - 16;
+          tx = zx + p.noise(pt.semilla, t * 0.4) * zw;
+          ty = jaula.y + p.noise(pt.semilla + 50, t * 0.4) * jaula.h;
+        } else {
+          const h = casa(pt), j = reducir ? 0 : ag * 3;
+          tx = h.x + (p.noise(pt.semilla, t * 3) - 0.5) * j * 4;
+          ty = h.y + (p.noise(pt.semilla + 9, t * 3) - 0.5) * j * 4;
+        }
+        pt.x = p.lerp(pt.x, tx, 0.06); pt.y = p.lerp(pt.y, ty, 0.06);
+        const d = p.dist(p.mouseX, p.mouseY, pt.x, pt.y);
+        if (d < dMin) { dMin = d; hover = i; }
+      }
+      for (let i = 0; i < parts.length; i++) {
+        const pt = parts[i], h = i === hover;
+        p.noStroke();
+        if (pt.libre) { p.fill(...COL.verde, h ? 255 : 225); window.dibujarConejo(p, pt.x, pt.y, h ? 20 : 11); }
+        else { p.fill(...COL.rojo, h ? 255 : 215); window.dibujarConejo(p, pt.x, pt.y, h ? 18 : 9); }
+      }
+      if (hover >= 0) { const pt = parts[hover]; p.noFill(); p.stroke(...COL.tinta); p.strokeWeight(1.5); p.circle(pt.x, pt.y, 26); }
+      ui.alHover(hover >= 0 ? { x: parts[hover].x, y: parts[hover].y, prueba: datos.pruebas[parts[hover].prueba], libre: parts[hover].libre } : null);
+    };
+
+    p.windowResized = function () {};
+    p.redimensionar = function () {
+      if (!contenedor.clientWidth) return;
+      p.resizeCanvas(contenedor.clientWidth, contenedor.clientHeight);
+      medirJaula();
+    };
+    p.fijarAnio = fijarAnio;
+  });
+};
+</script>
+<script>
+// Pantalla 2 · Exploración de datos
+// Gráfico generativo de "anillos de crecimiento": cada anillo es un lustro (1995 → 2026).
+// Interacción 1: toggle entre variables (prohíbe ensayar / prohíbe vender o importar).
+// Interacción 2: clic en un nodo para fijarlo y comparar dos jurisdicciones lado a lado.
+window.crearPantalla2 = function (contenedor, datos, ui) {
+  const COL = { total: [47, 165, 136], parcial: [227, 154, 45], ninguna: [176, 36, 74], linea: [226, 170, 188], suave: [122, 68, 88], tinta: [74, 15, 36] };
+  const ORDEN = ["Europa", "Asia-Pacífico", "Norteamérica", "Latinoamérica"];
+  const A0 = 1995, A1 = 2026;
+
+  return new p5(function (p) {
+    let nodos = [], variable = "ensayo", fijados = [], hover = -1, cx, cy, R;
+
+    function medir() {
+      cx = p.width / 2; cy = p.height / 2 + 6;
+      R = Math.min(p.width, p.height) / 2 - 22;
+    }
+    function radioDe(j) {
+      const v = j[variable];
+      if (!v.anio) return R * 0.86; // órbita "sin ley nacional"
+      return p.map(v.anio, A0, A1, R * 0.16, R * 0.74);
+    }
+
+    p.setup = function () {
+      p.createCanvas(contenedor.clientWidth, contenedor.clientHeight).parent(contenedor);
+      p.pixelDensity(Math.min(2, window.devicePixelRatio || 1));
+      medir();
+      const lista = [...datos.jurisdicciones].sort((a, b) => ORDEN.indexOf(a.region) - ORDEN.indexOf(b.region));
+      const paso = p.TWO_PI / lista.length;
+      nodos = lista.map((j, i) => ({ j, ang: -p.HALF_PI + paso * (i + 0.5), r: radioDe(j) }));
+    };
+
+    p.draw = function () {
+      p.clear();
+      const t = p.frameCount * 0.004;
+      p.textFont("Inter");
+
+      // Anillos orgánicos (lustros)
+      for (let a = A0; a <= 2025; a += 5) {
+        const r = p.map(a, A0, A1, R * 0.16, R * 0.74);
+        p.noFill(); p.stroke(...COL.linea); p.strokeWeight(1);
+        p.beginShape();
+        for (let k = 0; k <= 90; k++) {
+          const th = (k / 90) * p.TWO_PI;
+          const w = (p.noise(Math.cos(th) + 1, Math.sin(th) + 1, a * 0.1 + t) - 0.5) * 6;
+          p.vertex(cx + Math.cos(th) * (r + w), cy + Math.sin(th) * (r + w));
+        }
+        p.endShape();
+        p.noStroke(); p.fill(...COL.suave, 170); p.textSize(11); p.textAlign(p.CENTER, p.BOTTOM);
+        if (R > 220 || a % 10 === 5) p.text(a, cx, cy - r - 2);
+      }
+      // Órbita exterior punteada
+      p.stroke(...COL.ninguna, 120); p.strokeWeight(1.2);
+      for (let k = 0; k < 120; k += 2) {
+        const a1 = (k / 120) * p.TWO_PI, a2 = ((k + 1) / 120) * p.TWO_PI;
+        p.line(cx + Math.cos(a1) * R * 0.86, cy + Math.sin(a1) * R * 0.86, cx + Math.cos(a2) * R * 0.86, cy + Math.sin(a2) * R * 0.86);
+      }
+      p.noStroke(); p.fill(...COL.suave); p.textSize(12); p.textAlign(p.CENTER, p.CENTER);
+      p.text("2026: hoy", cx, cy);
+
+      // Separadores de región
+      let prev = null;
+      nodos.forEach((n, i) => {
+        if (n.j.region !== prev) {
+          const a = n.ang - (p.TWO_PI / nodos.length) / 2;
+          p.stroke(...COL.linea); p.strokeWeight(1); p.drawingContext.setLineDash([3, 4]);
+          p.line(cx + Math.cos(a) * R * 0.1, cy + Math.sin(a) * R * 0.1, cx + Math.cos(a) * R * 0.98, cy + Math.sin(a) * R * 0.98);
+          p.drawingContext.setLineDash([]);
+          prev = n.j.region;
+        }
+      });
+
+      // Nodos
+      hover = -1; let dMin = 16;
+      nodos.forEach((n, i) => {
+        n.r = p.lerp(n.r, radioDe(n.j), 0.08);
+        n.x = cx + Math.cos(n.ang) * n.r; n.y = cy + Math.sin(n.ang) * n.r;
+        const d = p.dist(p.mouseX, p.mouseY, n.x, n.y);
+        if (d < dMin) { dMin = d; hover = i; }
+      });
+      // línea entre los dos fijados
+      if (fijados.length === 2) {
+        const [a, b] = fijados.map(id => nodos.find(n => n.j.id === id));
+        p.stroke(...COL.tinta, 140); p.strokeWeight(1.5); p.drawingContext.setLineDash([6, 5]);
+        p.line(a.x, a.y, b.x, b.y); p.drawingContext.setLineDash([]);
+      }
+      nodos.forEach((n, i) => {
+        const nivel = n.j[variable].nivel, c = COL[nivel];
+        const fij = fijados.includes(n.j.id), h = i === hover;
+        const latido = n.j.id === "ec" ? 4 + Math.sin(p.frameCount * 0.08) * 3 : 0;
+        if (latido) { p.noFill(); p.stroke(...c, 120); p.strokeWeight(1.5); p.circle(n.x, n.y, 26 + latido * 2); }
+        p.noStroke(); p.fill(...c); p.circle(n.x, n.y, h || fij ? 18 : 13);
+        if (fij) { p.noFill(); p.stroke(...COL.tinta); p.strokeWeight(2); p.circle(n.x, n.y, 26); }
+        // etiqueta hacia fuera (en pantallas pequeñas solo la del nodo activo, los fijados y Ecuador)
+        if (R < 200 && !(h || fij || n.j.id === "ec")) return;
+        const lx = n.x + Math.cos(n.ang) * 14, ly = n.y + Math.sin(n.ang) * 14;
+        p.noStroke(); p.fill(...(h || fij ? COL.tinta : COL.suave)); p.textSize(R < 170 ? 10 : 12);
+        p.textAlign(Math.cos(n.ang) >= 0 ? p.LEFT : p.RIGHT, p.CENTER);
+        p.text(n.j.nombre, lx, ly);
+      });
+      p.cursor(hover >= 0 ? p.HAND : p.ARROW);
+      ui.alHover(hover >= 0 ? { x: nodos[hover].x, y: nodos[hover].y, j: nodos[hover].j, variable } : null);
+    };
+
+    p.mousePressed = function () {
+      // se recalcula aquí para que funcione también con toques en pantallas táctiles
+      let elegido = -1, dMin = 22;
+      nodos.forEach((n, i) => { const d = p.dist(p.mouseX, p.mouseY, n.x, n.y); if (d < dMin) { dMin = d; elegido = i; } });
+      if (elegido >= 0) p.alternar(nodos[elegido].j.id);
+    };
+    p.alternar = function (id) {
+      if (fijados.includes(id)) fijados = fijados.filter(f => f !== id);
+      else { fijados.push(id); if (fijados.length > 2) fijados.shift(); }
+      ui.alFijar(fijados.slice());
+    };
+    p.fijarVariable = function (v) { variable = v; };
+    p.redimensionar = function () {
+      if (!contenedor.clientWidth) return;
+      p.resizeCanvas(contenedor.clientWidth, contenedor.clientHeight); medir();
+    };
+  });
+};
+</script>
+<script>
+// Pantalla 3 · Simulación "¿qué pasaría si…?"
+// Modelo ilustrativo: animales(t) = B · (1 + g·f) · (1 − c·f) · (1 − a·f), con f = (t − 2026) / 9.
+// Interacción 1: sliders de variables de control.
+// Interacción 2: botones de escenarios predefinidos (con microinteracción de "estallido").
+window.modeloSimulacion = function (B, c, a, g) {
+  const serie = [];
+  for (let t = 2026; t <= 2035; t++) {
+    const f = (t - 2026) / 9;
+    serie.push({ anio: t, valor: B * (1 + g * f) * (1 - c * f) * (1 - a * f) });
+  }
+  const acumulado = serie.reduce((s, d) => s + d.valor, 0);
+  return { serie, final: serie[serie.length - 1].valor, evitados: B * serie.length - acumulado };
+};
+
+window.crearPantalla3 = function (contenedor, datos) {
+  const B = datos.meta.base_anual, POR = 5000; // 1 partícula = 5.000 animales
+  const COL = { rojo: [176, 36, 74], verde: [23, 150, 120], linea: [226, 170, 188], suave: [122, 68, 88], tinta: [74, 15, 36] };
+
+  return new p5(function (p) {
+    let parts = [], modelo = null, rojos = 100, onda = 0;
+
+    p.setup = function () {
+      p.createCanvas(contenedor.clientWidth, contenedor.clientHeight).parent(contenedor);
+      p.pixelDensity(Math.min(2, window.devicePixelRatio || 1));
+      for (let i = 0; i < 150; i++) parts.push({ x: p.random(p.width), y: p.random(p.height * 0.6), s: p.random(1000), vx: 0, vy: 0 });
+    };
+
+    p.actualizar = function (m, estallar) {
+      modelo = m;
+      rojos = Math.round(m.final / POR);
+      if (estallar) {
+        onda = 1;
+        parts.forEach(pt => { pt.vx = p.random(-6, 6); pt.vy = p.random(-6, 6); });
+      }
+    };
+
+    p.draw = function () {
+      p.clear();
+      if (!modelo) return;
+      const H1 = p.height * 0.58, lab = p.width * 0.46, t = p.frameCount * 0.01;
+      p.textFont("Inter");
+
+      // Zonas
+      p.noStroke(); p.fill(176, 36, 74, 22); p.rect(12, 34, lab - 18, H1 - 40, 10);
+      p.fill(...COL.suave); p.textSize(13); p.textAlign(p.LEFT, p.BOTTOM);
+      p.text("Siguen en ensayo (2035)", 14, 28);
+      p.textAlign(p.RIGHT, p.BOTTOM); p.text("Lo evitan", p.width - 14, 28);
+
+      const visibles = Math.max(100, rojos);
+      for (let i = 0; i < visibles && i < parts.length; i++) {
+        const pt = parts[i], enLab = i < rojos;
+        const zx = enLab ? 22 : lab + 14, zw = enLab ? lab - 38 : p.width - lab - 28;
+        const tx = zx + p.noise(pt.s, t * (enLab ? 1.4 : 0.35)) * zw;
+        const ty = 44 + p.noise(pt.s + 40, t * (enLab ? 1.4 : 0.35)) * (H1 - 60);
+        pt.vx *= 0.9; pt.vy *= 0.9;
+        pt.x = p.lerp(pt.x, tx, 0.05) + pt.vx; pt.y = p.lerp(pt.y, ty, 0.05) + pt.vy;
+        p.noStroke();
+        if (enLab) { p.fill(...COL.rojo, 225); window.dibujarConejo(p, pt.x, pt.y, 12); }
+        else { p.fill(...COL.verde, 225); window.dibujarConejo(p, pt.x, pt.y, 13); }
+      }
+      if (onda > 0) { p.noFill(); p.stroke(...COL.tinta, 200 * onda); p.strokeWeight(2); p.circle(p.width / 2, H1 / 2, (1 - onda) * p.width); onda -= 0.03; }
+      p.noStroke(); p.fill(...COL.suave); p.textSize(12); p.textAlign(p.LEFT, p.TOP);
+      p.text("Cada conejo ≈ 5.000 animales", 14, H1 - 2);
+
+      // Gráfico de proyección 2026–2035
+      const gx = 56, gy = H1 + 30, gw = p.width - gx - 20, gh = p.height - gy - 34;
+      const maxV = B * 1.5;
+      const X = i => gx + (i / 9) * gw, Y = v => gy + gh - (v / maxV) * gh;
+      p.stroke(...COL.linea); p.strokeWeight(1);
+      [0, 250000, 500000, 750000].forEach(v => {
+        p.line(gx, Y(v), gx + gw, Y(v));
+        p.noStroke(); p.fill(...COL.suave); p.textSize(11); p.textAlign(p.RIGHT, p.CENTER);
+        p.text(v === 0 ? "0" : (v / 1000) + " mil", gx - 6, Y(v)); p.stroke(...COL.linea);
+      });
+      // área evitada
+      p.noStroke(); p.fill(23, 150, 120, 60);
+      p.beginShape(); p.vertex(X(0), Y(B)); p.vertex(X(9), Y(B));
+      for (let i = 9; i >= 0; i--) p.vertex(X(i), Y(Math.min(B, modelo.serie[i].valor)));
+      p.endShape(p.CLOSE);
+      // línea base (sin cambios)
+      p.stroke(...COL.suave); p.strokeWeight(1.2); p.drawingContext.setLineDash([5, 5]);
+      p.line(X(0), Y(B), X(9), Y(B)); p.drawingContext.setLineDash([]);
+      // escenario
+      p.noFill(); p.stroke(...COL.rojo); p.strokeWeight(2.5);
+      p.beginShape(); modelo.serie.forEach((d, i) => p.vertex(X(i), Y(d.valor))); p.endShape();
+      p.noStroke(); p.fill(...COL.rojo); p.circle(X(9), Y(modelo.final), 8);
+      p.fill(...COL.suave); p.textSize(11); p.textAlign(p.CENTER, p.TOP);
+      [0, 3, 6, 9].forEach(i => p.text(2026 + i, X(i), gy + gh + 8));
+      p.textAlign(p.LEFT, p.BOTTOM); p.text("Sin cambios: 500 mil/año", X(0) + 4, Y(B) - 4);
+    };
+
+    p.redimensionar = function () {
+      if (!contenedor.clientWidth) return;
+      p.resizeCanvas(contenedor.clientWidth, contenedor.clientHeight);
+    };
+  });
+};
+</script>
+<script>
+// Orquestador: carga datos, navegación por hash entre 3 vistas y conexión de la interfaz HTML con los lienzos p5.js
+{
+  const $ = s => document.querySelector(s);
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const num = n => Math.round(n).toLocaleString("es-EC");
+  const VISTAS = ["contexto", "exploracion", "simulacion"];
+  const NIVEL = { total: "Total", parcial: "Parcial", ninguna: "Sin prohibición" };
+  const sketches = {};
+  let datos = null;
+
+  // Coloca un tooltip HTML junto a un punto del lienzo
+  function ubicarTip(tip, fig, info, html) {
+    if (!info) { tip.hidden = true; return; }
+    tip.innerHTML = html;
+    tip.hidden = false;
+    const maxX = fig.offsetLeft + fig.clientWidth - tip.offsetWidth - 8;
+    let x = fig.offsetLeft + info.x + 16, y = fig.offsetTop + info.y + 12;
+    if (x > maxX) x = fig.offsetLeft + info.x - tip.offsetWidth - 16;
+    if (y + tip.offsetHeight > fig.offsetTop + fig.clientHeight) y = fig.offsetTop + info.y - tip.offsetHeight - 12;
+    tip.style.left = Math.max(fig.offsetLeft + 4, x) + "px";
+    tip.style.top = Math.max(fig.offsetTop + 4, y) + "px";
+  }
+
+  // ---------- Pantalla 1 ----------
+  function iniciar1() {
+    const fig = $("#lienzo1"), tip = $("#tip1"), slider = $("#anio");
+    const s = window.crearPantalla1(fig, datos, {
+      alCambiarAnio({ anio, jurisdicciones, libres }) {
+        $("#anioOut").textContent = anio;
+        $("#nJur").textContent = jurisdicciones;
+        $("#nLibres").textContent = libres;
+        const h = [...datos.hitos].reverse().find(h => h.anio <= anio);
+        $("#hitoAnio").textContent = h ? h.anio : "Antes de 1933";
+        $("#hitoTitulo").textContent = h ? h.titulo : "Sin regulación";
+        $("#hitoTexto").textContent = h ? h.texto : "Los cosméticos se venden sin obligación de demostrar que son seguros.";
+      },
+      alHover(info) {
+        ubicarTip(tip, fig, info, info && `<b>${esc(info.prueba.prueba)}</b>${esc(info.prueba.especie)} · ${esc(info.prueba.impacto)}
+          <small>${info.libre ? "Fuera de la jaula. " : ""}Alternativa: ${esc(info.prueba.alternativa)}</small>`);
+      }
+    });
+    slider.addEventListener("input", () => s.fijarAnio(+slider.value));
+    $("#pruebas").innerHTML = datos.pruebas.map((pr, i) => `<article class="prueba">
+      <span class="num">${i + 1} de ${datos.pruebas.length}</span><h3>${esc(pr.prueba)}</h3>
+      <span class="esp">${esc(pr.especie)}</span><p>${esc(pr.impacto)}</p>
+      <p class="alt">Sin animales: ${esc(pr.alternativa)}</p></article>`).join("");
+    return s;
+  }
+
+  // ---------- Pantalla 2 ----------
+  function ficha(j) {
+    const fila = (etq, v) => `<p class="dato"><span>${etq}</span><b class="${esc(v.nivel)}">${v.anio ? esc(v.anio) + " · " : ""}${NIVEL[v.nivel]}</b></p>`;
+    return `<article class="ficha"><button class="quitar" data-id="${esc(j.id)}" aria-label="Quitar ${esc(j.nombre)}">×</button>
+      <h3>${esc(j.nombre)}</h3>${fila("Ensayos", j.ensayo)}${fila("Venta", j.venta)}<p>${esc(j.nota)}</p></article>`;
+  }
+  function iniciar2() {
+    const fig = $("#lienzo2"), tip = $("#tip2"), sel = $("#selJur"), caja = $("#comparar");
+    const s = window.crearPantalla2(fig, datos, {
+      alHover(info) {
+        if (!info) return ubicarTip(tip, fig, null);
+        const v = info.j[info.variable];
+        ubicarTip(tip, fig, info, `<b>${esc(info.j.nombre)}</b>${v.anio ? esc(v.anio) + " · " : ""}${NIVEL[v.nivel]}<small>${esc(info.j.nota)}</small>`);
+      },
+      alFijar(ids) {
+        caja.innerHTML = ids.length
+          ? ids.map(id => ficha(datos.jurisdicciones.find(j => j.id === id))).join("") + (ids.length === 1 ? `<p class="vacio">Fija una segunda para comparar.</p>` : "")
+          : `<p class="vacio">Aún no has fijado ninguna. Empieza por Ecuador y Colombia.</p>`;
+      }
+    });
+    sel.innerHTML += datos.jurisdicciones.map(j => `<option value="${esc(j.id)}">${esc(j.nombre)}</option>`).join("");
+    sel.addEventListener("change", () => { if (sel.value) s.alternar(sel.value); sel.value = ""; });
+    caja.addEventListener("click", e => { const b = e.target.closest(".quitar"); if (b) s.alternar(b.dataset.id); });
+    document.querySelectorAll(".toggle button").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".toggle button").forEach(x => x.setAttribute("aria-checked", x === b));
+      s.fijarVariable(b.dataset.var);
+    }));
+    return s;
+  }
+
+  // ---------- Pantalla 3 ----------
+  function iniciar3() {
+    const s = window.crearPantalla3($("#lienzo3"), datos);
+    const sl = { c: $("#sProh"), a: $("#sAlt"), g: $("#sDem") };
+    const botones = document.querySelectorAll(".escenarios button");
+    function calcular(estallar) {
+      const c = +sl.c.value / 100, a = +sl.a.value / 100, g = +sl.g.value / 100;
+      $("#oProh").textContent = sl.c.value + " %";
+      $("#oAlt").textContent = sl.a.value + " %";
+      $("#oDem").textContent = (g > 0 ? "+" : "") + sl.g.value + " %";
+      const m = window.modeloSimulacion(datos.meta.base_anual, c, a, g);
+      $("#r2035").textContent = num(m.final);
+      $("#rEvit").textContent = m.evitados >= 0 ? num(m.evitados) : "0 (aumentan " + num(-m.evitados) + ")";
+      s.actualizar(m, estallar);
+    }
+    Object.values(sl).forEach(el => el.addEventListener("input", () => { botones.forEach(b => b.classList.remove("activo")); calcular(false); }));
+    botones.forEach(b => b.addEventListener("click", () => {
+      const e = datos.escenarios[b.dataset.esc];
+      sl.c.value = e.prohibicion; sl.a.value = e.alternativas; sl.g.value = e.demanda;
+      botones.forEach(x => x.classList.toggle("activo", x === b));
+      calcular(true);
+    }));
+    calcular(false);
+    return s;
+  }
+
+  const INICIAR = { contexto: iniciar1, exploracion: iniciar2, simulacion: iniciar3 };
+
+  // ---------- Navegación ----------
+  function mostrar() {
+    const id = VISTAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "contexto";
+    VISTAS.forEach(v => { document.getElementById(v).hidden = v !== id; if (sketches[v]) (v === id ? sketches[v].loop() : sketches[v].noLoop()); });
+    $("#barraProgreso").style.width = ((VISTAS.indexOf(id) + 1) / VISTAS.length * 100) + "%";
+    document.querySelectorAll(".tabs a").forEach(a => a.dataset.vista === id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+    if (datos && !sketches[id]) requestAnimationFrame(() => { sketches[id] = INICIAR[id](); });
+    else if (sketches[id]) requestAnimationFrame(() => sketches[id].redimensionar());
+    window.scrollTo({ top: 0 });
+  }
+  window.addEventListener("hashchange", mostrar);
+
+  const ro = new ResizeObserver(() => Object.values(sketches).forEach(s => s.redimensionar && s.redimensionar()));
+  document.querySelectorAll(".fig").forEach(f => ro.observe(f));
+
+  Promise.resolve(window.DATOS)
+    .then(d => { datos = d; mostrar(); })
+    .catch(() => {
+      $("#lienzo1").innerHTML = '<p style="padding:20px">No se pudieron cargar los datos. Si abriste el archivo con doble clic, sírvelo con un servidor local (por ejemplo, Live Server) o desde GitHub Pages.</p>';
+    });
+  mostrar();
+}
+</script>
+</body>
+</html>
